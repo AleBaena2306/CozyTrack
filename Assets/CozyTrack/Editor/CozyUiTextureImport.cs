@@ -7,7 +7,7 @@ namespace CozyTrack.EditorTools
     // de iconos, cofres y botones.
     public class CozyUiTextureImport : AssetPostprocessor
     {
-        public override uint GetVersion() => 1;   // al cambiarlo, Unity vuelve a importar estas imágenes
+        public override uint GetVersion() => 2;   // al cambiarlo, Unity vuelve a importar estas imágenes
 
         void OnPreprocessTexture()
         {
@@ -22,7 +22,7 @@ namespace CozyTrack.EditorTools
             ti.filterMode = UnityEngine.FilterMode.Bilinear;
             ti.wrapMode = UnityEngine.TextureWrapMode.Clamp;
             ti.npotScale = TextureImporterNPOTScale.None;
-            ti.maxTextureSize = 1024;
+            ti.maxTextureSize = 2048;
         }
     }
 }

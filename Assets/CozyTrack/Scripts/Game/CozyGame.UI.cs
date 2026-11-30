@@ -155,6 +155,7 @@ namespace CozyTrack
         void BuildHud()
         {
             var s = MakeScreen("hud", false).transform;
+            if (BuildHudLayout(s)) { BuildHudExtras(s); return; }   // diseño del lienzo (Resources/UI/Layout/HudRace)
             // puesto
             var pr = Sticker(s, Cream, out var pf, 16, 3, 4, -3, "Puesto"); TopAt(pr, 12, 14, 124, 66);
             posText = TB(pf.transform, "", 54, Ink, true, TextAnchor.MiddleLeft); Inset(posText.rectTransform, 12, 0, 6, 0); posText.resizeTextForBestFit = false; posText.verticalOverflow = VerticalWrapMode.Overflow; posText.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -170,6 +171,19 @@ namespace CozyTrack
             coinText = TB(cf.transform, "0", 20, Ink, true, TextAnchor.MiddleRight); Inset(coinText.rectTransform, 30, 0, 10, 0);
             var tmr = Sticker(s, Cream, out var tf, 12, 3, 4, 1, "Tiempo"); TopAt(tmr, 12, 100, 92, 32, true); timeRoot = tmr.gameObject;
             timeText = TB(tf.transform, "0:00.0", 18, Ink); Inset(timeText.rectTransform, 6, 0, 6, 0);
+            BuildHudExtras(s);
+            // objeto: arriba a la izquierda, bajo el puesto (se toca para usarlo)
+            var ir = Sticker(s, Cream, out itemBg, 22, 3.5f, 5, 3, "Objeto"); TopAt(ir, 32, 101, 93, 89); itemRect = ir;
+            Tape(ir, 34);
+            itemIcon = Img(itemBg.transform, Color.white, null, "Icono"); itemIcon.type = Image.Type.Simple; itemIcon.preserveAspect = true; itemIcon.raycastTarget = false;
+            TopCenter(itemIcon.rectTransform, 6, 40, 40);
+            itemName = TB(itemBg.transform, "NO ITEM", 13, Ink); TopBox(itemName.rectTransform, 2, 2, 47, 16);
+            itemHint = Cap(itemBg.transform, "GRAB A BOX", 8); TopBox(itemHint.rectTransform, 2, 2, 64, 12);
+            BuildSpeedo(s);
+        }
+        // piezas del HUD que aún no están en el lienzo (contrarreloj y aviso del modo)
+        void BuildHudExtras(Transform s)
+        {
             // contrarreloj: récord y diferencia con el fantasma
             var br = Sticker(s, SkyB, out var bf, 12, 3, 4, -1.5f, "Record"); TopAt(br, 12, 140, 92, 40, true); bestChip = br.gameObject;
             Cap(bf.transform, "BEST", 9).rectTransform.Let(r => Inset(r, 0, 2, 0, 22));
@@ -178,16 +192,12 @@ namespace CozyTrack
             deltaText = TB(deltaBg.transform, "", 26, Ink); Inset(deltaText.rectTransform, 4, 0, 4, 14);
             Cap(deltaBg.transform, "VS YOUR GHOST", 9).rectTransform.Let(r => Inset(r, 0, 32, 0, 2));
             deltaRoot.SetActive(false); bestChip.SetActive(false);
-            // objeto: arriba a la izquierda, bajo el puesto (se toca para usarlo)
-            var ir = Sticker(s, Cream, out itemBg, 22, 3.5f, 5, 3, "Objeto"); TopAt(ir, 32, 101, 93, 89); itemRect = ir;
-            Tape(ir, 34);
-            itemIcon = Img(itemBg.transform, Color.white, null, "Icono"); itemIcon.type = Image.Type.Simple; itemIcon.preserveAspect = true; itemIcon.raycastTarget = false;
-            TopCenter(itemIcon.rectTransform, 6, 40, 40);
-            itemName = TB(itemBg.transform, "NO ITEM", 13, Ink); TopBox(itemName.rectTransform, 2, 2, 47, 16);
-            itemHint = Cap(itemBg.transform, "GRAB A BOX", 8); TopBox(itemHint.rectTransform, 2, 2, 64, 12);
             // aviso de rival / regla del modo (centrado, bajo el objeto)
             rivalRoot = Sticker(s, Cream, out var rf, 12, 3, 4, -1.5f, "Rival"); TopCenter(rivalRoot, 206, 240, 32);
             rivalText = TB(rf.transform, "", 12, Ink, false); Inset(rivalText.rectTransform, 10, 0, 10, 0);
+        }
+        void BuildSpeedo(Transform s)
+        {
             // velocímetro (abajo a la izquierda) con la velocidad segura de la próxima curva
             var sp = Sticker(s, Cream, out var spf, 16, 3, 4, -1.5f, "Velocimetro");
             sp.anchorMin = sp.anchorMax = new Vector2(0, 0); sp.pivot = new Vector2(0.5f, 0.5f); sp.sizeDelta = new Vector2(236 * K, 74 * K); sp.anchoredPosition = new Vector2((12 + 118) * K, (22 + 37) * K);
@@ -550,8 +560,17 @@ namespace CozyTrack
             var order = cars.Where(c => !c.isOut).OrderByDescending(Prog).ToList();
             int place = order.IndexOf(player) + 1;
             bool tt = mode == "time";
-            posText.text = tt ? $"<size={Mathf.RoundToInt(11 * K)}>TIME</size>\n{Fmt(raceT)}" : $"{place}<size={Mathf.RoundToInt(22 * K)}>{Ordinal(place)}</size><size={Mathf.RoundToInt(20 * K)}><color=#2B234088> /{order.Count}</color></size>";
-            posText.fontSize = Mathf.RoundToInt((tt ? 28 : 54) * K); posText.lineSpacing = tt ? 0.8f : 1;
+            if (posSuf)
+            {
+                // diseño del lienzo: número, ordinal y total por separado
+                posText.text = tt ? Fmt(raceT) : place.ToString(); posText.fontSize = tt ? Mathf.RoundToInt(posNumSize * 0.5f) : posNumSize;
+                posSuf.text = tt ? "" : Ordinal(place); if (posOf) posOf.text = tt ? "" : "/" + order.Count;
+            }
+            else
+            {
+                posText.text = tt ? $"<size={Mathf.RoundToInt(11 * K)}>TIME</size>\n{Fmt(raceT)}" : $"{place}<size={Mathf.RoundToInt(22 * K)}>{Ordinal(place)}</size><size={Mathf.RoundToInt(20 * K)}><color=#2B234088> /{order.Count}</color></size>";
+                posText.fontSize = Mathf.RoundToInt((tt ? 28 : 54) * K); posText.lineSpacing = tt ? 0.8f : 1;
+            }
             int lp = Prog(player) < 0.5f ? 1 : Mathf.Min(laps, Mathf.FloorToInt((Prog(player) - 0.5f) / Track.N) + 1);
             lapText.text = $"{lp}/{laps}"; coinText.text = player.coins.ToString(); timeText.text = Fmt(raceT);
             timeRoot.SetActive(!tt);
@@ -565,7 +584,7 @@ namespace CozyTrack
             bool warn = false;
             if (nc != null && nc.Value.d < 14)
             {
-                safeRect.gameObject.SetActive(true); float sx = Mathf.Min(1, nc.Value.v / top); safeRect.anchorMin = new Vector2(sx, -0.45f); safeRect.anchorMax = new Vector2(sx, 1.45f);
+                safeRect.gameObject.SetActive(true); SetSafe(Mathf.Min(1, nc.Value.v / top));
                 float ratio = player.v / nc.Value.v;
                 warn = player.slip > 0.02f || player.mustBrake || ratio > 1;
                 fillImg.color = warn ? Coral : ratio > 0.9f ? SunC : CozyData.Hex("#8FC8F0");
