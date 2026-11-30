@@ -49,7 +49,6 @@ namespace CozyTrack
         void BuildHome()
         {
             var s = MakeScreen("menu"); var T0 = s.transform;
-            if (BuildHomeLayout(T0)) { BuildPick(); BuildCarPick(); return; }   // diseño del lienzo (Resources/UI/Layout/Home)
             Band(T0, 250, 210, -9);
             ShowroomImage(T0, 262, 300, 190);
             // matrícula de nivel

@@ -187,12 +187,7 @@ namespace CozyTrack
             var f = Img(bg.transform, fill, null, "Relleno"); var fr = f.rectTransform; fr.anchorMin = Vector2.zero; fr.anchorMax = new Vector2(Mathf.Clamp01(value), 1); fr.offsetMin = fr.offsetMax = Vector2.zero; Radius(f, radius - border); f.raycastTarget = false;
             return f;
         }
-        static void SetBar(Image fill, float v)
-        {
-            if (!fill) return;
-            var r = fill.rectTransform; if (r.parent && r.parent.name.EndsWith("(barra)")) r = (RectTransform)r.parent;   // relleno de una barra del lienzo
-            r.anchorMax = new Vector2(Mathf.Clamp01(v), 1);
-        }
+        static void SetBar(Image fill, float v) { if (fill) fill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(v), 1); }
 
         // Botón «atrás» cuadrado con flecha (cabeceras)
         Button BackButton(Transform p, System.Action on)
