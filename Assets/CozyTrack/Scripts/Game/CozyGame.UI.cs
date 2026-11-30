@@ -135,6 +135,7 @@ namespace CozyTrack
             adOverlay = R("Anuncio", col).gameObject; Fill((RectTransform)adOverlay.transform); adOverlay.AddComponent<Image>().color = new Color(0.1f, 0.1f, 0.14f, 0.95f);
             var at = TB(adOverlay.transform, "Test ad…\n(the publisher build plays its rewarded ad here)", 20, Cream); Inset(at.rectTransform, 30, 0, 30, 0);
             adOverlay.SetActive(false);
+            ApplyScreenPrefabs();   // cambios hechos a mano en los prefabs de Resources/UI/Screens
         }
 
         // La columna respeta la zona segura del móvil (cámara frontal, muesca, barra de gestos) y, en móvil, deja
