@@ -95,7 +95,13 @@ namespace CozyTrack
 
         // ---------- piezas ----------
         // radio de esquina en px de diseño (el sprite redondeado tiene un borde de 24 px)
-        static void Radius(Image i, float r) { i.type = Image.Type.Sliced; i.pixelsPerUnitMultiplier = 24f / Mathf.Max(0.5f, r * K); }
+        // radio en px de diseño: esquinas grandes (> ~20 px) usan la textura grande para no pixelarse
+        static void Radius(Image i, float r)
+        {
+            i.type = Image.Type.Sliced; float u = Mathf.Max(0.5f, r * K);
+            if (i.sprite == null || CozyTex.IsRound(i.sprite)) { bool big = u > 72; i.sprite = big ? CozyTex.RoundHi() : CozyTex.Round(); i.pixelsPerUnitMultiplier = (big ? 192f : 24f) / u; }
+            else i.pixelsPerUnitMultiplier = 24f / u;
+        }
 
         // Pegatina: sombra dura de tinta desplazada, borde de tinta y cara de color. Devuelve el contenedor; «face» es la cara.
         RectTransform Sticker(Transform p, Color faceColor, out Image face, float radius = 14, float border = 3, float shadow = 4, float rot = 0, string name = "Pegatina")

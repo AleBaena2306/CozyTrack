@@ -248,7 +248,17 @@ namespace CozyTrack
         // ---------- piezas de interfaz ----------
         // Las formas dejan 1,5 px transparentes alrededor: así el borde lo suaviza la textura y no queda dentado
         // cuando la pieza está girada (la geometría de la UI no tiene antialiasing).
-        static Sprite round, circle, soft;
+        static Sprite round, roundHi, circle, soft;
+        // versión grande (8×) para esquinas y círculos grandes: la pequeña, ampliada, se veía pixelada
+        public static Sprite RoundHi()
+        {
+            if (roundHi) return roundHi;
+            const float half = 244f, rad = 164f;
+            var g = new Raster(512, 512);
+            g.Shape(0, 0, 512, 512, (x, y) => { float qx = Mathf.Abs(x - 256) - half + rad, qy = Mathf.Abs(y - 256) - half + rad; return Mathf.Sqrt(Mathf.Max(qx, 0) * Mathf.Max(qx, 0) + Mathf.Max(qy, 0) * Mathf.Max(qy, 0)) + Mathf.Min(Mathf.Max(qx, qy), 0) - rad; }, Color.white);
+            return roundHi = g.ToSprite(192);
+        }
+        public static bool IsRound(Sprite s) => s != null && (s == round || s == roundHi);
         public static Sprite Round()
         {
             if (round) return round;
@@ -268,7 +278,7 @@ namespace CozyTrack
         public static Sprite CircleSprite()
         {
             if (circle) return circle;
-            var g = new Raster(64, 64); g.Circle(32, 32, 31, Color.white);
+            var g = new Raster(512, 512); g.Circle(256, 256, 252, Color.white);
             return circle = g.ToSprite(0);
         }
     }
