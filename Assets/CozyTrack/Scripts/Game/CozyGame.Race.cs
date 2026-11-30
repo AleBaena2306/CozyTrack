@@ -133,6 +133,7 @@ namespace CozyTrack
             foreach (var co in coins) { co.taken = false; co.m.SetActive(true); }
             foreach (var b in boxes) { b.t = 0; b.m.SetActive(mode != "online"); }   // online: sin objetos
             raceT = 0; countT = 3.2f; state = "count";
+            if (TutorialWanted()) TutorialBegin();
             camPos = Track.World(0, 0, 0).pos + new Vector3(0, 10, -7); camFocus = Track.World(0, 0, 0).pos; camHeading = Track.World(0, 0, 0).h * Mathf.Rad2Deg;
             ShowScreen("hud");
         }
@@ -301,7 +302,7 @@ namespace CozyTrack
             float target = Track.LaneO(c.lane); c.o += Mathf.Sign(target - c.o) * Mathf.Min(Mathf.Abs(target - c.o), 6 * dt);
             float before = Prog(c); bool wasCurve = !Track.Pieces[c.i].straight; int prevI = c.i;
             Advance(c, c.v * dt);
-            if (c.isPlayer && c.i != prevI) PieceChanged(c, wasCurve);
+            if (c.i != prevI) PieceChanged(c, wasCurve);
             if (LapsDone(Prog(c)) > LapsDone(before) && LapsDone(Prog(c)) > laps && c.done < 0) c.done = raceT;
             // derrape: la cola sale cuando la aceleración lateral pedida supera el agarre
             float r = Track.Radius(c.i, c.o), q = r < float.PositiveInfinity ? (c.v * c.v / r) / alat : 0;
@@ -339,11 +340,30 @@ namespace CozyTrack
             bool nowCurve = !Track.Pieces[c.i].straight;
             if (wasCurve)
             {
-                if (c.cleanCurve && c.slipPeak < 0.05f) { c.turbo = Mathf.Max(c.turbo, 0.6f); if (c.isPlayer) Toast("Perfect curve!"); if (c.isPlayer) perfects++; }
+                if (c.cleanCurve && c.slipPeak < 0.05f)
+                {
+                    // el miniturbo es del jugador; los rivales solo muestran el efecto (no cambia el equilibrio)
+                    if (c.isPlayer) { c.turbo = Mathf.Max(c.turbo, 0.6f); perfects++; }
+                    PerfectFx(c);
+                }
                 c.cleanCurve = false;
             }
             if (nowCurve) { float q = (c.v * c.v / Track.Radius(c.i, c.o)) / c.alat; c.entryQ = q; c.cleanCurve = q >= 0.72f && q <= 1.0f; }
             if (nowCurve && c.slip > 0.05f) c.cleanCurve = false;
+        }
+
+        // curva perfecta: chispas doradas en anillo, destello y estrellitas que suben, sobre el propio coche
+        void PerfectFx(RaceCar c)
+        {
+            if (botRun || !c.g) return;
+            var p = c.g.transform.position + Vector3.up * 0.35f;
+            fx.Add(p, new Color(1, 1, 0.9f, 0.9f), 0.9f, 0.16f, Vector3.zero, 0, true);
+            for (int n = 0; n < 14; n++)
+            {
+                float a = n / 14f * Mathf.PI * 2; var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
+                fx.Add(p + d * 0.2f, n % 2 == 0 ? SunC : Color.white, 0.12f, 0.45f, d * 4.5f + Vector3.up * 0.6f, 0);
+            }
+            for (int n = 0; n < 6; n++) fx.Add(p + new Vector3(Random.value - 0.5f, 0.2f, Random.value - 0.5f) * 0.6f, SunC, 0.14f, 0.8f, Vector3.up * (1.6f + Random.value), 0);
         }
 
         bool AiThrottle(RaceCar c, float dt)

@@ -215,6 +215,7 @@ namespace CozyTrack
                     else if (countGas && pressedAt > 1.4f) { player.spin = 0.5f; Toast("False start"); }
                 }
             }
+            if (tutStep >= 0) TutorialTick();
             if (state == "race" || state == "end") RaceTick(dt);
             fx.Tick(dt, cam); UpdateDebris(dt);
             UpdateAir(dt);

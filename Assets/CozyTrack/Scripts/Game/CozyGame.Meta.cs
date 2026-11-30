@@ -10,6 +10,7 @@ namespace CozyTrack
     [Serializable] public class Profile
     {
         public int coins, level;                                   // level: último nivel superado
+        public bool tutorialDone;                                  // tutorial del primer nivel visto
         public List<string> owned = new List<string>(CozyData.StartCars);
         public List<string> pieceCar = new List<string>(); public List<int> pieceN = new List<int>();
         public List<string> stickers = new List<string> { "estrella", "corazon" };

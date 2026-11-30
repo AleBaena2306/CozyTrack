@@ -183,23 +183,22 @@ namespace CozyTrack
             var ir = Sticker(s, Cream, out itemBg, 22, 3.5f, 5, 3, "Objeto"); TopAt(ir, 32, 101, 93, 89); itemRect = ir;
             Tape(ir, 34);
             itemIcon = Img(itemBg.transform, Color.white, null, "Icono"); itemIcon.type = Image.Type.Simple; itemIcon.preserveAspect = true; itemIcon.raycastTarget = false;
-            TopCenter(itemIcon.rectTransform, 6, 40, 40);
-            itemName = TB(itemBg.transform, "NO ITEM", 13, Ink); TopBox(itemName.rectTransform, 2, 2, 47, 16);
-            itemHint = Cap(itemBg.transform, "GRAB A BOX", 8); TopBox(itemHint.rectTransform, 2, 2, 64, 12);
+            itemIcon.rectTransform.anchorMin = itemIcon.rectTransform.anchorMax = new Vector2(0.5f, 0.5f); itemIcon.rectTransform.sizeDelta = new Vector2(58 * K, 58 * K); itemIcon.rectTransform.anchoredPosition = Vector2.zero;
+            // sin nombre ni pista del objeto: basta el icono
+            itemName = TB(itemBg.transform, "", 13, Ink); itemName.gameObject.SetActive(false);
+            itemHint = Cap(itemBg.transform, "", 8); itemHint.gameObject.SetActive(false);
             // aviso de rival / regla del modo (centrado, bajo el objeto)
             rivalRoot = Sticker(s, Cream, out var rf, 12, 3, 4, -1.5f, "Rival"); TopCenter(rivalRoot, 206, 240, 32);
             rivalText = TB(rf.transform, "", 12, Ink, false); Inset(rivalText.rectTransform, 10, 0, 10, 0);
-            // velocímetro (abajo a la izquierda) con la velocidad segura de la próxima curva
-            var sp = Sticker(s, Cream, out var spf, 16, 3, 4, -1.5f, "Velocimetro");
-            sp.anchorMin = sp.anchorMax = new Vector2(0, 0); sp.pivot = new Vector2(0.5f, 0.5f); sp.sizeDelta = new Vector2(236 * K, 74 * K); sp.anchoredPosition = new Vector2((12 + 118) * K, (22 + 37) * K);
-            Cap(spf.transform, "SPEED", 11, null, TextAnchor.MiddleLeft).rectTransform.Let(r => TopBox(r, 12, 100, 8, 20));
-            var cl = Sticker(spf.transform, Cream, out curveBg, 8, 2.5f, 0, 2, "Curva"); TopAt(cl, 10, 6, 120, 22, true);
-            curveLbl = TB(curveBg.transform, "", 11, Ink, false); Inset(curveLbl.rectTransform, 4, 0, 4, 0);
-            var barRoot = R("Barra", spf.transform); TopBox(barRoot, 12, 12, 40, 20);
+            // solo la barra de velocidad con la marca de la velocidad segura de la próxima curva (sin recuadro ni textos)
+            var barRoot = R("Velocidad", s);
+            barRoot.anchorMin = barRoot.anchorMax = new Vector2(0, 0); barRoot.pivot = new Vector2(0.5f, 0.5f);
+            barRoot.sizeDelta = new Vector2(212 * K, 20 * K); barRoot.anchoredPosition = new Vector2((24 + 106) * K, (34 + 10) * K); barRoot.localRotation = Quaternion.Euler(0, 0, 1.5f);
             fillImg = Bar(barRoot, SunC, 0, 10, 3); fillRect = fillImg.rectTransform; Fill((RectTransform)fillImg.transform.parent.parent);
             var safe = Img(barRoot, Ink, null, "Limite"); Soft(safe); safeRect = safe.rectTransform; safe.raycastTarget = false;
             safeRect.anchorMin = new Vector2(0.7f, -0.45f); safeRect.anchorMax = new Vector2(0.7f, 1.45f); safeRect.sizeDelta = new Vector2(6 * K, 0); safeRect.anchoredPosition = Vector2.zero;
-            var sl = Cap(safe.transform, "SAFE", 8); var slr = sl.rectTransform; slr.anchorMin = slr.anchorMax = new Vector2(0.5f, 0); slr.sizeDelta = new Vector2(40 * K, 10 * K); slr.anchoredPosition = new Vector2(0, -2 * K);
+            // la etiqueta de curva ya no se ve (el código la sigue rellenando)
+            var hid = R("Curva (oculta)", s); curveBg = hid.gameObject.AddComponent<Image>(); curveLbl = T(hid, "", 10, Ink); hid.gameObject.SetActive(false);
         }
 
         // cuenta atrás: disco amarillo con el número, el circuito y cómo se juega
@@ -208,15 +207,7 @@ namespace CozyTrack
             countRoot = R("Cuenta atras", col); Fill(countRoot);
             var d = Sticker(countRoot, SunC, out countDisc, 85, 4, 6, -6, "Disco"); TopCenter(d, 250, 170, 170);
             countText = TB(countDisc.transform, "", 110, Ink); Fill(countText.rectTransform); countText.resizeTextForBestFit = true;
-            var ch = Sticker(countRoot, Cream, out var cf, 12, 3, 4, 2, "Circuito"); TopCenter(ch, 446, 250, 30);
-            countSub = Cap(cf.transform, "", 12); Inset(countSub.rectTransform, 8, 0, 8, 0);
-            hintRoot = R("Ayuda", countRoot); BotBox(hintRoot, 30, 30, 160, 56);
-            foreach (var (big, small, x, rot) in new[] { ("HOLD", "ANYWHERE TO GO", -76f, -2f), ("SWIPE ⟷", "TO CHANGE LANE", 76f, 2f) })
-            {
-                var h = Sticker(hintRoot, Cream, out var hf, 14, 3, 4, rot, "Ayuda"); h.anchorMin = h.anchorMax = new Vector2(0.5f, 0.5f); h.sizeDelta = new Vector2(140 * K, 54 * K); h.anchoredPosition = new Vector2(x * K, 0);
-                TB(hf.transform, big, 20, Ink).rectTransform.Let(r => Inset(r, 4, 4, 4, 22));
-                Cap(hf.transform, small, 10).rectTransform.Let(r => Inset(r, 4, 32, 4, 4));
-            }
+            // sin textos de ayuda: el primer nivel lleva un tutorial paso a paso (CozyGame.Tutorial.cs)
             countRoot.gameObject.SetActive(false);
         }
         void SetCount(string t)
@@ -227,10 +218,6 @@ namespace CozyTrack
             if (!on) return;
             countText.text = t; countText.fontSize = Mathf.RoundToInt((t.Length > 1 ? 64 : 110) * K);
             countDisc.color = t == "GO!" ? MintB : SunC;
-            hintRoot.gameObject.SetActive(t != "GO!");
-            string where = circ != null ? (circ.id.StartsWith("nivel") ? CozyData.Level(levelNum > 0 ? levelNum : 1, out var k, out _).desc.ToUpper() : circ.n.ToUpper()) : "";
-            string what = mode == "level" ? $"LEVEL {levelNum:00}" : mode == "elim" ? "SURVIVAL" : mode == "time" ? "TIME TRIAL" : mode == "online" ? "ONLINE 1 VS 1" : mode == "daily" ? "DAILY CHALLENGE" : "RACE";
-            countSub.text = $"{where} · {CozyData.Tod(todId).n.ToUpper()} · {what}";
         }
 
         // ---------- pausa ----------
@@ -595,7 +582,7 @@ namespace CozyTrack
                 }
             return raceT - s[(n - 1) * 3];
         }
-        void SetRivalChip(string t) { rivalText.text = t; rivalRoot.gameObject.SetActive(!string.IsNullOrEmpty(t)); }
+        void SetRivalChip(string t) { rivalText.text = t; rivalRoot.gameObject.SetActive(false); }   // sin textos en carrera
         void Toast(string t) => ToastC(t, ToastColor(t));
         static Color ToastColor(string t)
         {
@@ -607,6 +594,7 @@ namespace CozyTrack
         void ToastC(string t, Color c)
         {
             if (!toastText) return;
+            if (state == "race" || state == "count") return;   // en carrera no hay textos: lo cuentan los efectos
             toastText.text = t.ToUpper(); toastBg.color = c; toastText.color = c == Coral ? Cream : Ink;
             toastRect.sizeDelta = new Vector2(Mathf.Clamp(t.Length * 12 + 40, 140, 360) * K, 46 * K);
             Tilt(toastRect, UnityEngine.Random.Range(-5f, 4f));
