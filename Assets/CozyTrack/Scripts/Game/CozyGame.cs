@@ -239,7 +239,29 @@ namespace CozyTrack
                 sun.transform.rotation = Quaternion.Euler(35, 160, 0);
                 return;
             }
-            if (player != null && state != "menu")
+            if (player != null && state == "count" && player.g)
+            {
+                // cuenta atrás: un plano distinto por cada número (3, 2, 1) y corte al de persecución con el GO
+                var w0 = Track.World(player.i, player.u, player.o);
+                float hr0 = w0.h; var f0 = new Vector3(Mathf.Sin(hr0), 0, Mathf.Cos(hr0)); var r0 = new Vector3(f0.z, 0, -f0.x);
+                var car = player.g.transform.position;
+                var mid = Vector3.zero; int nc = 0; foreach (var c in cars) if (c.g) { mid += c.g.transform.position; nc++; }
+                mid = nc > 0 ? mid / nc : car;
+                int shot = countT > 2.2f ? 0 : countT > 1.2f ? 1 : 2;
+                float k = Mathf.Clamp01(1 - (countT - (2.2f - shot)) );   // 0→1 dentro de cada plano (movimiento lento)
+                switch (shot)
+                {
+                    case 0: // morro del coche, a ras de pista, girando un poco alrededor
+                        camPos = car + f0 * 2.6f + r0 * Mathf.Lerp(1.9f, 0.9f, k) + Vector3.up * 0.55f; camLook = car + Vector3.up * 0.3f; cam.fieldOfView = 40; break;
+                    case 1: // lateral bajo de toda la parrilla, avanzando
+                        camPos = mid - r0 * 5.2f + f0 * Mathf.Lerp(-2.5f, 1.5f, k) + Vector3.up * 0.9f; camLook = mid + Vector3.up * 0.3f; cam.fieldOfView = 46; break;
+                    default: // cenital por detrás, bajando hacia el plano de juego
+                        camPos = car - f0 * Mathf.Lerp(3f, 6.5f, k) + Vector3.up * Mathf.Lerp(13f, 10.5f, k); camLook = car + f0 * 3.5f; cam.fieldOfView = 44; break;
+                }
+                camFocus = car; camHeading = w0.h * Mathf.Rad2Deg;
+                UpdateHUD();
+            }
+            else if (player != null && state != "menu")
             {
                 // La cámara sigue al coche tal y como se ve (también cuando sale volando en un accidente), sin quedarse atrás:
                 // solo se suaviza el giro, no la distancia, y mira poco por delante para que el coche quede en el centro.
