@@ -1,0 +1,13 @@
+**Muro:** 1 bot(s) «Novato (6-8 años)» se atascan en el nivel 12 (25 intentos sin superarlo).
+**Muro:** 2 bot(s) «Novato (6-8 años)» se atascan en el nivel 10 (25 intentos sin superarlo).
+**Muro:** 3 bot(s) «Novato (6-8 años)» se atascan en el nivel 11 (25 intentos sin superarlo).
+**Muro:** 3 bot(s) «Novato (6-8 años)» se atascan en el nivel 13 (25 intentos sin superarlo).
+**Muro:** 1 bot(s) «Novato (6-8 años)» se atascan en el nivel 25 (25 intentos sin superarlo).
+**Muro:** 1 bot(s) «Novato (6-8 años)» se atascan en el nivel 16 (25 intentos sin superarlo).
+**Muro:** 1 bot(s) «Novato (6-8 años)» se atascan en el nivel 6 (25 intentos sin superarlo).
+**Quizá demasiado fácil:** un novato gana el nivel 19 en el 100 % de los intentos.
+**Quizá demasiado fácil:** un novato gana el nivel 24 en el 100 % de los intentos.
+**Poca emoción:** solo el 4 % de las carreras de «Novato (6-8 años)» en Snow acaban ajustadas (<1 s).
+**Poca emoción:** solo el 8 % de las carreras de «Experto» en Garden acaban ajustadas (<1 s).
+**Cofres desperdiciados:** «Casual» pierde el 29 % de los cofres por tener las ranuras y la cola llenas.
+**Cofres desperdiciados:** «Experto» pierde el 34 % de los cofres por tener las ranuras y la cola llenas.
