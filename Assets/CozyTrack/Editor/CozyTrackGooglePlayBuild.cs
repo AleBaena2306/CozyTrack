@@ -115,6 +115,7 @@ namespace CozyTrack.EditorTools
                 PlayerSettings.Android.keyaliasPass = signing.aliasPass;
                 EditorUserBuildSettings.buildAppBundle = true;
                 EditorUserBuildSettings.development = false;
+                IncludeDebugSymbols();
 
                 Directory.CreateDirectory(OutputRoot);
                 var options = new BuildPlayerOptions
@@ -276,6 +277,23 @@ namespace CozyTrack.EditorTools
                 }
                 PlayerSettings.SetPlatformIcons(android, kind, icons);
             }
+        }
+
+        // Símbolos de depuración dentro del AAB: Play deja de avisar y los fallos nativos salen legibles.
+        // Por reflexión para no romper la compilación si cambia la API entre versiones de Unity.
+        static void IncludeDebugSymbols()
+        {
+            try
+            {
+                var ubs = System.AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("UnityEditor.Android.UserBuildSettings")).FirstOrDefault(t => t != null);
+                var dbg = ubs?.GetNestedType("DebugSymbols");
+                var levelP = dbg?.GetProperty("level"); var formatP = dbg?.GetProperty("format");
+                if (levelP == null || formatP == null) { Debug.LogWarning("[GooglePlay] No se pudieron activar los símbolos (API no encontrada)."); return; }
+                levelP.SetValue(null, System.Enum.Parse(levelP.PropertyType, "SymbolTable"));
+                formatP.SetValue(null, System.Enum.Parse(formatP.PropertyType, "IncludeInBundle"));
+                Debug.Log("[GooglePlay] Símbolos de depuración incluidos en el AAB.");
+            }
+            catch (System.Exception e) { Debug.LogWarning("[GooglePlay] Símbolos no activados: " + e.Message); }
         }
     }
 }
