@@ -88,15 +88,25 @@ def main():
         c = fit(car(n), 260, h); x -= c.width - 40
         paste_shadow(fgx, c, x, 450 - c.height, off=(0, 12), blur=10)
     fgx.convert("RGB").save(os.path.join(OUT, "feature-graphic-1024x500.png"))
-    # capturas: pon las del móvil en screenshots_raw/ y salen recortadas a 1080x1920 (9:16)
+    # capturas: pon las del móvil en screenshots_raw/. Google Play admite como mucho 2:1, así que
+    # las pantallas más altas se completan a los lados con la propia captura desenfocada (sin recortar nada).
     raw = os.path.join(HERE, "screenshots_raw")
     if os.path.isdir(raw):
-        for i, f in enumerate(sorted(os.listdir(raw))):
+        for f in os.listdir(OUT):
+            if f.startswith("screenshot-"): os.remove(os.path.join(OUT, f))
+        n = 0
+        for f in sorted(os.listdir(raw)):
             if not f.lower().endswith((".png", ".jpg", ".jpeg")): continue
             im = Image.open(os.path.join(raw, f)).convert("RGB"); w, h = im.size
-            if w / h > 9 / 16: nw = int(h * 9 / 16); im = im.crop(((w - nw) // 2, 0, (w - nw) // 2 + nw, h))
-            else: nh = int(w * 16 / 9); im = im.crop((0, (h - nh) // 2, w, (h - nh) // 2 + nh))
-            im.resize((1080, 1920), Image.LANCZOS).save(os.path.join(OUT, f"screenshot-{i + 1}.png"))
+            if h > 2 * w:
+                bw = (h + 1) // 2
+                bg = im.resize((bw, h)).filter(ImageFilter.GaussianBlur(40))
+                bg.paste(im, ((bw - w) // 2, 0)); im = bg
+            elif w * 16 < h * 9 or w * 16 > h * 9 + 16:
+                pass
+            n += 1
+            tw = 1080; th = round(im.height * tw / im.width)
+            im.resize((tw, th), Image.LANCZOS).save(os.path.join(OUT, f"screenshot-{n}.png"))
     print("ok")
 
 
