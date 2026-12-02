@@ -382,12 +382,23 @@ namespace CozyTrack
                 LayoutText(accountList, "If it didn't open, go to:\n" + url, 28, Muted, 120, FontStyle.Normal);
                 Btn(accountList, "Cancel", Cream, Ink, () => { linkCode = null; RefreshAccount(); }, 120, 40);
             }
+#if UNITY_ANDROID
+            else
+            {
+                // Google Play (Familias): sin inicio de sesión. Solo un ID aleatorio y un nombre generado.
+                LayoutText(accountList, $"You race as\n<size=60>{NetName}</size>", 40, Ink, 200);
+                LayoutText(accountList, "No sign-in needed. We only keep a random player ID, your racer name and your trophies.", 30, Muted, 170, FontStyle.Normal);
+                Btn(accountList, "New racer", Cream, Ink, () => { BecomeGuest(); RefreshAccount("Fresh start! You have a new racer name."); }, 120, 40);
+                Btn(accountList, "Delete my data", Coral, Color.white, () => Application.OpenURL("https://alejandrobaenaportfolio.com/games/cozy-track/delete-data"), 120, 40);
+            }
+#else
             else
             {
                 LayoutText(accountList, "Keep your racer name and trophies on any device", 44, Ink, 160);
                 LayoutText(accountList, "Sign in with Google to save your progress. We only store an anonymous account ID, never your email or name.", 30, Muted, 170, FontStyle.Normal);
                 Btn(accountList, "Sign in with Google", SunC, Ink, StartGoogleSignIn, 140, 42);
             }
+#endif
             if (note != null) LayoutText(accountList, note, 30, Coral, 90);
         }
 
