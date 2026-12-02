@@ -286,6 +286,7 @@ namespace CozyTrack
             var m = netResult; if (m == null) return;
             state = "end";
             bool win = m.r == "win";
+            Ev("race_end", "online:" + (win ? "win" : "lose"), raceT); Ev("crashes", "online", crashes);
             int coins = (m.rewards != null ? m.rewards.coins : 0) + (player != null ? player.coins : 0);
             string tier = m.rewards != null && !string.IsNullOrEmpty(m.rewards.chest) ? ChestKindFor(m.rewards.chest) : null; int slot = 0;
             if (!netRewarded)

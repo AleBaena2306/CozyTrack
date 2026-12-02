@@ -121,7 +121,7 @@ namespace CozyTrack
             if (tutStep < 0) return;
             tutStep = -1; if (tutRoot) tutRoot.SetActive(false);
             if (tutFrozen) { tutFrozen = false; Time.timeScale = 1; }
-            prof.tutorialDone = true; SaveProfile();
+            prof.tutorialDone = true; SaveProfile(); Ev("tutorial", "done");
         }
     }
 }

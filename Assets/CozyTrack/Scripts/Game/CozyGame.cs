@@ -41,6 +41,7 @@ namespace CozyTrack
             SetLook(look);
             ShowMenu();
             if (botRun) BotInit();
+            StatsSession();
         }
 
         void OnDestroy() { if (lib != null) foreach (var f in lib.edgeFeatures) if (f) f.SetActive(false); }
@@ -196,6 +197,7 @@ namespace CozyTrack
         void Update()
         {
             if (botRun) { BotFrame(); return; }
+            StatsTick();
             float dt = Mathf.Min(0.05f, Time.deltaTime);
             ReadInput(dt);
             DevCommands(dt);

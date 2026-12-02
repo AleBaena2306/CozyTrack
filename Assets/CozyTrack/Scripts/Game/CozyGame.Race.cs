@@ -113,6 +113,7 @@ namespace CozyTrack
             foreach (var t in traps) Destroy(t.m); traps.Clear();
             if (ghost != null) { Destroy(ghost); ghost = null; }
             laps = mode == "time" ? 2 : 3;
+            Ev("race_start", RaceKey());
             player = MakeCar(choice, 1, true); cars.Add(player);
             string chip;
             oppCar = null;

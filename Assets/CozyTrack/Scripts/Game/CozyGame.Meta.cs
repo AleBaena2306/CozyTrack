@@ -110,13 +110,14 @@ namespace CozyTrack
         // Botín de un cofre: cada línea «título|subtítulo|color de fondo»
         List<string> OpenChest(string tier)
         {
+            Ev("chest", tier);
             var outL = new List<string>();
             int parts = tier == "legendary" ? 0 : tier == "epic" ? 4 : tier == "rare" ? 3 : 2;
             if (tier == "legendary")
             {
                 // un vehículo entero que aún no tienes (el que más piezas tenga)
                 var pool = CozyData.Cars.Select(c => c.name).Where(v => !prof.owned.Contains(v)).OrderByDescending(Pieces).ToList();
-                if (pool.Count > 0) { var v = pool[0]; while (Pieces(v) < 3) AddPiece(v); prof.owned.Add(v); outL.Add($"{v}!|NEW VEHICLE|#FFE07A"); }
+                if (pool.Count > 0) { var v = pool[0]; while (Pieces(v) < 3) AddPiece(v); prof.owned.Add(v); Ev("car_new", v); outL.Add($"{v}!|NEW VEHICLE|#FFE07A"); }
                 else { prof.coins += 150; outL.Add("+150 coins|ALBUM COMPLETE|#FFE07A"); }
             }
             for (int k = 0; k < parts; k++)
@@ -125,7 +126,7 @@ namespace CozyTrack
                 if (pool.Count == 0) { prof.coins += 40; outL.Add("+40 coins|ALBUM COMPLETE|#FFE07A"); continue; }
                 var v2 = pool[UnityEngine.Random.Range(0, pool.Count)];
                 AddPiece(v2);
-                if (Pieces(v2) >= 3) { prof.owned.Add(v2); outL.Add($"{v2}!|NEW VEHICLE|#A8E6C4"); }
+                if (Pieces(v2) >= 3) { prof.owned.Add(v2); Ev("car_new", v2); outL.Add($"{v2}!|NEW VEHICLE|#A8E6C4"); }
                 else outL.Add($"{v2} piece|{Pieces(v2)} / 3 PIECES|#FFF4E0");
             }
             float stickerOdds = tier == "common" ? 0.25f : tier == "rare" ? 0.6f : 1f;
@@ -228,6 +229,8 @@ namespace CozyTrack
             var act = cars.Where(c => !c.isOut).OrderBy(c => c.done >= 0 ? c.done : 1e9f).ThenByDescending(Prog).ToList();
             var order = act.Concat(cars.Where(c => c.isOut).OrderByDescending(c => c.outAt)).ToList();
             int place = order.IndexOf(player) + 1;
+            Ev("race_end", RaceKey() + ":" + (player.isOut ? "out" : "p" + place), raceT);
+            Ev("crashes", RaceKey(), crashes); Ev("perfects", RaceKey(), perfects);
             bool beat = rival == null || order.IndexOf(player) < order.IndexOf(rival);
             string chestKind = null; var v = new ResultView { big = place + $"<size={Mathf.RoundToInt(24 * K)}>{Ordinal(place)}</size>" };
             prof.coins += player.coins; OfferDouble(player.coins);
